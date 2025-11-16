@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if object %}Editar Laboratorio{% else %}Nuevo Laboratorio{% endif %} - PIE Planner
+{% endblock %}
+
+{% block page_title %}
+    {% if object %}
+        <i class="bi bi-pencil"></i> Editar Laboratorio: {{ object.lab }}
+    {% else %}
+        <i class="bi bi-plus"></i> Nuevo Laboratorio
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    {% if object %}
+                        <i class="bi bi-pencil"></i> Editar Laboratorio
+                    {% else %}
+                        <i class="bi bi-plus"></i> Nuevo Laboratorio
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                        {% include "_field_with_help.html" with field=field %}
+                    {% endfor %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">Productive Hours per Day</h6>
+                                    <p class="card-text">
+                                        <span id="productive-hours" class="badge bg-success fs-6">
+                                            {{ object.productive_hours_per_day|floatformat:1|default:"0.0" }}
+                                        </span>
+                                    </p>
+                                    <small class="text-muted">Calculated automatically</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'planner:lab_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check"></i> 
+                            {% if object %}Actualizar{% else %}Crear{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Información sobre tipologías -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-info-circle"></i> Tipologías Disponibles
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><span class="badge bg-danger">HotCell</span> - Celdas calientes</li>
+                    <li><span class="badge bg-primary">Óptica</span> - Microscopía óptica</li>
+                    <li><span class="badge bg-success">Mecánica</span> - Ensayos mecánicos</li>
+                    <li><span class="badge bg-warning">Prep. Metalográfica</span> - Preparación de muestras</li>
+                    <li><span class="badge bg-info">SEM/FIB</span> - Microscopía electrónica</li>
+                    <li><span class="badge bg-secondary">Recepción/Logística</span> - Control y logística</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Consejos -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-lightbulb"></i> Consejos
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small">
+                    <li><i class="bi bi-check-circle text-success"></i> OEE típico: 0.6-0.8</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Horas productivas = Horas × OEE</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Riesgo base según complejidad</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Usa IDs descriptivos</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Calcular horas productivas en tiempo real
+function updateProductiveHours() {
+    const hoursPerDay = parseFloat(document.getElementById('{{ form.working_hours_per_day.id_for_label }}').value) || 0;
+    const oee = parseFloat(document.getElementById('{{ form.oee.id_for_label }}').value) || 0;
+    const productiveHours = hoursPerDay * oee;
+    
+    const badge = document.getElementById('productive-hours');
+    badge.textContent = productiveHours.toFixed(1);
+    badge.className = 'badge fs-6 ' + (productiveHours > 10 ? 'bg-success' : 'bg-warning');
+}
+
+document.getElementById('{{ form.working_hours_per_day.id_for_label }}').addEventListener('input', updateProductiveHours);
+document.getElementById('{{ form.oee.id_for_label }}').addEventListener('input', updateProductiveHours);
+</script>
+{% endblock %}

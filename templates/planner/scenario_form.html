@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if object %}Editar Escenario{% else %}Nuevo Escenario{% endif %} - PIE Planner
+{% endblock %}
+
+{% block page_title %}
+    {% if object %}
+        <i class="bi bi-pencil"></i> Editar Escenario: {{ object.name }}
+    {% else %}
+        <i class="bi bi-plus"></i> Nuevo Escenario
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    {% if object %}
+                        <i class="bi bi-pencil"></i> Editar Escenario
+                    {% else %}
+                        <i class="bi bi-plus"></i> Nuevo Escenario
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.name.id_for_label }}" class="form-label">
+                            <i class="bi bi-tag"></i> Nombre del Escenario *
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <div class="text-danger">
+                                {% for error in form.name.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Identificador único para el escenario</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.description.id_for_label }}" class="form-label">
+                            <i class="bi bi-text-paragraph"></i> Descripción *
+                        </label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger">
+                                {% for error in form.description.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Descripción detallada del escenario de planificación</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.ship_days_between_stages.id_for_label }}" class="form-label">
+                                <i class="bi bi-truck"></i> Días de Envío entre Etapas *
+                            </label>
+                            {{ form.ship_days_between_stages }}
+                            {% if form.ship_days_between_stages.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.ship_days_between_stages.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Tiempo adicional entre etapas por logística</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.base_risk.id_for_label }}" class="form-label">
+                                <i class="bi bi-exclamation-triangle"></i> Riesgo Base *
+                            </label>
+                            {{ form.base_risk }}
+                            {% if form.base_risk.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.base_risk.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Factor de riesgo inherente del escenario</div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'planner:scenario_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check"></i> 
+                            {% if object %}Actualizar{% else %}Crear{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Información sobre escenarios -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-info-circle"></i> Tipos de Escenarios
+                </h6>
+            </div>
+            <div class="card-body">
+                <h6>Escenarios Comunes:</h6>
+                <ul class="list-unstyled">
+                    <li><span class="badge bg-success">Single Lab</span> - Todo en un laboratorio</li>
+                    <li><span class="badge bg-info">Parallel</span> - Laboratorios en paralelo</li>
+                    <li><span class="badge bg-warning">Specialized</span> - Laboratorios especializados</li>
+                    <li><span class="badge bg-danger">Distributed</span> - Distribución geográfica</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Consejos -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-lightbulb"></i> Consejos
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small">
+                    <li><i class="bi bi-check-circle text-success"></i> Nombres descriptivos</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Considera logística real</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Evalúa riesgos apropiados</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Documenta decisiones</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

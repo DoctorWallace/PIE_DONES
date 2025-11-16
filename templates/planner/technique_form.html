@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if object %}Editar Técnica{% else %}Nueva Técnica{% endif %} - PIE Planner
+{% endblock %}
+
+{% block page_title %}
+    {% if object %}
+        <i class="bi bi-pencil"></i> Editar Técnica: {{ object.tech_id }}
+    {% else %}
+        <i class="bi bi-plus"></i> Nueva Técnica
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    {% if object %}
+                        <i class="bi bi-pencil"></i> Editar Técnica
+                    {% else %}
+                        <i class="bi bi-plus"></i> Nueva Técnica
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.tech_id.id_for_label }}" class="form-label">
+                                <i class="bi bi-tag"></i> ID de la Técnica *
+                            </label>
+                            {{ form.tech_id }}
+                            {% if form.tech_id.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.tech_id.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Identificador único para la técnica (ej: tensile_rt)</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.category.id_for_label }}" class="form-label">
+                                <i class="bi bi-collection"></i> Categoría *
+                            </label>
+                            {{ form.category }}
+                            {% if form.category.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.category.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.technique.id_for_label }}" class="form-label">
+                            <i class="bi bi-gear"></i> Nombre de la Técnica *
+                        </label>
+                        {{ form.technique }}
+                        {% if form.technique.errors %}
+                            <div class="text-danger">
+                                {% for error in form.technique.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Descripción completa de la técnica de análisis</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.stage.id_for_label }}" class="form-label">
+                                <i class="bi bi-diagram-3"></i> Etapa *
+                            </label>
+                            {{ form.stage }}
+                            {% if form.stage.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.stage.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.hotcell.id_for_label }}" class="form-label">
+                                <i class="bi bi-shield"></i> Requiere Hot Cell
+                            </label>
+                            <div class="form-check form-switch">
+                                {{ form.hotcell }}
+                                <label class="form-check-label" for="{{ form.hotcell.id_for_label }}">
+                                    {% if form.hotcell.value %}
+                                        <span class="badge bg-danger">Sí</span>
+                                    {% else %}
+                                        <span class="badge bg-success">No</span>
+                                    {% endif %}
+                                </label>
+                            </div>
+                            {% if form.hotcell.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.hotcell.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.duration_hr.id_for_label }}" class="form-label">
+                                <i class="bi bi-clock"></i> Duración (horas) *
+                            </label>
+                            {{ form.duration_hr }}
+                            {% if form.duration_hr.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.duration_hr.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Tiempo promedio por muestra</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.setup_hr.id_for_label }}" class="form-label">
+                                <i class="bi bi-tools"></i> Tiempo de Setup (horas) *
+                            </label>
+                            {{ form.setup_hr }}
+                            {% if form.setup_hr.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.setup_hr.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Tiempo de preparación inicial</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.notes.id_for_label }}" class="form-label">
+                            <i class="bi bi-sticky"></i> Notas
+                        </label>
+                        {{ form.notes }}
+                        {% if form.notes.errors %}
+                            <div class="text-danger">
+                                {% for error in form.notes.errors %}
+                                    <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Información adicional sobre la técnica</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% url 'planner:technique_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check"></i> 
+                            {% if object %}Actualizar{% else %}Crear{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Información sobre técnicas -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-info-circle"></i> Información
+                </h6>
+            </div>
+            <div class="card-body">
+                <h6>Categorías disponibles:</h6>
+                <ul class="list-unstyled">
+                    <li><span class="badge bg-primary">Mechanical</span> - Ensayos mecánicos</li>
+                    <li><span class="badge bg-success">Microstructural</span> - Análisis microestructural</li>
+                    <li><span class="badge bg-info">Chemical</span> - Análisis químico</li>
+                    <li><span class="badge bg-warning">Initial</span> - Procesos iniciales</li>
+                </ul>
+                
+                <h6 class="mt-3">Etapas del proceso:</h6>
+                <ol class="small">
+                    <li>Recepción y control inicial</li>
+                    <li>Análisis mecánico</li>
+                    <li>Análisis microestructural</li>
+                    <li>Análisis químico</li>
+                    <li>Análisis microestructural avanzado</li>
+                </ol>
+            </div>
+        </div>
+        
+        <!-- Consejos -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-lightbulb"></i> Consejos
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled small">
+                    <li><i class="bi bi-check-circle text-success"></i> Usa IDs descriptivos y únicos</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Incluye tiempos realistas</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Marca Hot Cell si es necesario</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Añade notas para clarificar</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Actualizar el badge del Hot Cell cuando cambie el switch
+document.getElementById('{{ form.hotcell.id_for_label }}').addEventListener('change', function() {
+    const label = document.querySelector('label[for="{{ form.hotcell.id_for_label }}"]');
+    if (this.checked) {
+        label.innerHTML = '<span class="badge bg-danger">Sí</span>';
+    } else {
+        label.innerHTML = '<span class="badge bg-success">No</span>';
+    }
+});
+</script>
+{% endblock %}
